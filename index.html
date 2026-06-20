@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>My Goals — ESOL Writing Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+
+:root {
+  --sky:     #4f9cf9;
+  --sky-d:   #2d7de8;
+  --sun:     #ffb830;
+  --sun-d:   #f59e0b;
+  --leaf:    #34d399;
+  --leaf-d:  #059669;
+  --rose:    #f87171;
+  --rose-d:  #dc2626;
+  --lavender:#a78bfa;
+  --bg:      #f0f7ff;
+  --white:   #ffffff;
+  --ink:     #1e293b;
+  --mid:     #64748b;
+  --light:   #e2e8f0;
+  --radius:  18px;
+  --shadow:  0 4px 24px rgba(79,156,249,0.13);
+  --shadow-lg: 0 8px 40px rgba(79,156,249,0.2);
+}
+
+body {
+  font-family: 'Nunito Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════════
+   SCREENS
+═══════════════════════════════════════════ */
+.screen { display: none; min-height: 100vh; flex-direction: column; }
+.screen.active { display: flex; }
+
+/* ═══════════════════════════════════════════
+   HOME SCREEN
+═══════════════════════════════════════════ */
+#screen-home {
+  background: linear-gradient(160deg, #e0f0ff 0%, #f0f7ff 50%, #fef9ec 100%);
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  text-align: center;
+}
+
+.home-hero {
+  max-width: 420px;
+  width: 100%;
+}
+
+.emoji-bounce {
+  font-size: 72px;
+  display: block;
+  margin-bottom: 12px;
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+.home-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: clamp(2rem, 8vw, 2.8rem);
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+.home-title span { color: var(--sky-d); }
+
+.home-sub {
+  font-size: 1rem;
+  color: var(--mid);
+  margin-bottom: 32px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+/* level cards */
+.levels {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.level-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  border: 2.5px solid transparent;
+  box-shadow: var(--shadow);
+  transition: all 0.2s ease;
+  text-align: left;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}
+.level-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 5px;
+  border-radius: 4px 0 0 4px;
+}
+.level-card.sky::before   { background: var(--sky); }
+.level-card.sun::before   { background: var(--sun); }
+.level-card.leaf::before  { background: var(--leaf); }
+
+.level-card:hover, .level-card:focus {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  outline: none;
+}
+.level-card.sky:hover   { border-color: var(--sky); }
+.level-card.sun:hover   { border-color: var(--sun); }
+.level-card.leaf:hover  { border-color: var(--leaf); }
+
+.level-icon {
+  font-size: 2.2rem;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+}
+.level-card.sky  .level-icon { background: #dbeafe; }
+.level-card.sun  .level-icon { background: #fef3c7; }
+.level-card.leaf .level-icon { background: #d1fae5; }
+
+.level-info { flex: 1; }
+.level-name {
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin-bottom: 3px;
+}
+.level-card.sky  .level-name { color: var(--sky-d); }
+.level-card.sun  .level-name { color: #b45309; }
+.level-card.leaf .level-name { color: var(--leaf-d); }
+
+.level-desc { font-size: 0.8rem; color: var(--mid); font-weight: 600; }
+
+.level-stars {
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+}
+
+/* star badges */
+.star-display {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.home-tip {
+  font-size: 0.78rem;
+  color: var(--mid);
+  background: rgba(79,156,249,0.08);
+  border-radius: 10px;
+  padding: 10px 14px;
+  line-height: 1.5;
+}
+
+/* ═══════════════════════════════════════════
+   GAME SCREEN
+═══════════════════════════════════════════ */
+#screen-game {
+  flex-direction: column;
+  background: var(--bg);
+}
+
+/* top bar */
+.top-bar {
+  background: var(--white);
+  padding: 14px 18px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.back-btn {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  border: 2px solid var(--light);
+  background: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: all 0.15s;
+  flex-shrink: 0;
+  color: var(--mid);
+}
+.back-btn:hover { background: var(--light); }
+
+.top-info { flex: 1; }
+.top-level-name {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+.top-progress-label {
+  font-size: 0.72rem;
+  color: var(--mid);
+  font-weight: 600;
+}
+
+.top-score {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: var(--sky-d);
+  background: #dbeafe;
+  padding: 6px 14px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+/* progress bar */
+.progress-track {
+  height: 6px;
+  background: var(--light);
+  position: relative;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sky), var(--lavender));
+  border-radius: 0 4px 4px 0;
+  transition: width 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+/* game content area */
+.game-content {
+  flex: 1;
+  padding: 20px 18px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 520px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* story card */
+.story-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  border-left: 5px solid var(--sky);
+}
+.story-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--sky-d);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.story-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.story-text {
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: #334155;
+}
+.story-text .hl {
+  background: #fef9c3;
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-weight: 700;
+  color: #92400e;
+}
+
+/* question card */
+.question-card {
+  background: linear-gradient(135deg, #4f9cf9 0%, #7c3aed 100%);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  color: white;
+}
+.question-num {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  opacity: 0.8;
+  margin-bottom: 6px;
+}
+.question-text {
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+/* helper chips */
+.helper-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.helper-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--mid);
+  text-transform: uppercase;
+  width: 100%;
+  margin-bottom: 2px;
+}
+.helper-chip {
+  background: var(--white);
+  border: 2px solid var(--light);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.helper-chip:hover, .helper-chip:active {
+  background: #dbeafe;
+  border-color: var(--sky);
+  color: var(--sky-d);
+  transform: scale(1.04);
+}
+.helper-chip.used {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* answer area */
+.answer-area {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.answer-area-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px 8px;
+}
+.answer-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mid);
+}
+.char-count {
+  font-size: 0.72rem;
+  color: var(--light);
+  font-weight: 700;
+  transition: color 0.2s;
+}
+.char-count.active { color: var(--sky); }
+
+.answer-input-wrap {
+  padding: 0 16px;
+  position: relative;
+}
+
+.answer-input {
+  width: 100%;
+  background: #f8fafc;
+  border: 2.5px solid var(--light);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  resize: none;
+  outline: none;
+  min-height: 70px;
+  line-height: 1.5;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -webkit-appearance: none;
+}
+.answer-input:focus {
+  border-color: var(--sky);
+  box-shadow: 0 0 0 4px rgba(79,156,249,0.15);
+  background: var(--white);
+}
+.answer-input.correct {
+  border-color: var(--leaf);
+  box-shadow: 0 0 0 4px rgba(52,211,153,0.2);
+  background: #f0fdf4;
+}
+.answer-input.wrong {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 4px rgba(248,113,113,0.18);
+  animation: shake 0.35s ease;
+}
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20%      { transform: translateX(-6px); }
+  50%      { transform: translateX(6px); }
+  75%      { transform: translateX(-4px); }
+}
+
+/* feedback */
+.feedback-box {
+  margin: 12px 16px;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.4;
+  display: none;
+  animation: popIn 0.25s ease;
+}
+@keyframes popIn {
+  0%   { transform: scale(0.92); opacity: 0; }
+  70%  { transform: scale(1.03); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.feedback-box.show { display: block; }
+.feedback-box.correct { background: #dcfce7; color: #15803d; border: 2px solid #86efac; }
+.feedback-box.wrong   { background: #fee2e2; color: #b91c1c; border: 2px solid #fca5a5; }
+.feedback-box.hint    { background: #fef9c3; color: #854d0e; border: 2px solid #fde047; }
+
+.correct-answer-reveal {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.7);
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-style: italic;
+  color: #166534;
+}
+
+/* action buttons */
+.action-row {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px 16px;
+}
+
+.btn {
+  flex: 1;
+  padding: 14px 10px;
+  border-radius: 12px;
+  border: none;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  letter-spacing: 0.3px;
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn:active { transform: scale(0.96); }
+
+.btn-check {
+  background: var(--sky-d);
+  color: white;
+  box-shadow: 0 4px 14px rgba(45,125,232,0.4);
+}
+.btn-check:hover { background: #1d6fd8; box-shadow: 0 6px 20px rgba(45,125,232,0.5); }
+
+.btn-next {
+  background: var(--leaf-d);
+  color: white;
+  box-shadow: 0 4px 14px rgba(5,150,105,0.35);
+  display: none;
+}
+.btn-next:hover { background: #047857; }
+.btn-next.show { display: flex; }
+
+.btn-hint {
+  flex: 0;
+  padding: 14px 16px;
+  background: #fef9c3;
+  color: #92400e;
+  border: 2px solid #fde047;
+}
+.btn-hint:hover { background: #fef08a; }
+.btn-hint.used { opacity: 0.4; pointer-events: none; }
+
+/* ── LETTER-BY-LETTER REVEAL ── */
+.typed-reveal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 2px;
+  padding: 4px 0;
+  min-height: 32px;
+}
+.reveal-word { display: inline-flex; gap: 0; }
+.reveal-letter {
+  display: inline-block;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  transition: all 0.15s ease;
+  color: transparent;
+  position: relative;
+}
+.reveal-letter.matched {
+  color: var(--leaf-d);
+  animation: letterPop 0.2s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes letterPop {
+  0%   { transform: scale(0.5) translateY(4px); opacity: 0; }
+  70%  { transform: scale(1.2) translateY(-2px); }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+.reveal-letter.wrong-letter { color: var(--rose-d); }
+.reveal-letter.pending {
+  color: var(--light);
+  border-bottom: 2px solid var(--light);
+}
+
+/* ═══════════════════════════════════════════
+   LEVEL COMPLETE SCREEN
+═══════════════════════════════════════════ */
+#screen-complete {
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  background: linear-gradient(160deg, #e0f0ff 0%, #f0fff4 100%);
+  text-align: center;
+}
+
+.complete-card {
+  max-width: 380px;
+  width: 100%;
+}
+
+.trophy-big {
+  font-size: 80px;
+  display: block;
+  margin-bottom: 8px;
+  animation: trophySpin 0.6s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes trophySpin {
+  0%   { transform: scale(0) rotate(-20deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.complete-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.complete-sub {
+  color: var(--mid);
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 28px;
+}
+
+.stars-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.star-big {
+  font-size: 2.4rem;
+  transition: all 0.3s ease;
+  filter: grayscale(1);
+}
+.star-big.earned {
+  filter: none;
+  animation: starPop 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards;
+}
+@keyframes starPop {
+  0%   { transform: scale(0); }
+  70%  { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+.score-pill {
+  background: white;
+  border-radius: 16px;
+  padding: 20px 28px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+}
+.score-pill .score-num {
+  font-family: 'Nunito', sans-serif;
+  font-size: 2.8rem;
+  font-weight: 900;
+  color: var(--sky-d);
+  display: block;
+  line-height: 1;
+}
+.score-pill .score-label {
+  font-size: 0.8rem;
+  color: var(--mid);
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.complete-stats {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.stat-box {
+  flex: 1;
+  background: white;
+  border-radius: 14px;
+  padding: 14px 10px;
+  box-shadow: var(--shadow);
+}
+.stat-num {
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 900;
+  display: block;
+  margin-bottom: 2px;
+}
+.stat-num.green { color: var(--leaf-d); }
+.stat-num.red   { color: var(--rose-d); }
+.stat-num.blue  { color: var(--sky-d); }
+.stat-label {
+  font-size: 0.72rem;
+  color: var(--mid);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.complete-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.btn-replay {
+  background: var(--sky-d);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  padding: 16px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(45,125,232,0.4);
+  transition: all 0.18s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-replay:hover { background: #1d6fd8; transform: translateY(-2px); }
+.btn-home2 {
+  background: white;
+  color: var(--mid);
+  border: 2px solid var(--light);
+  border-radius: 14px;
+  padding: 14px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-home2:hover { border-color: var(--sky); color: var(--sky-d); }
+
+/* ═══════════════════════════════════════════
+   CONFETTI
+═══════════════════════════════════════════ */
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+}
+
+/* ═══════════════════════════════════════════
+   CORRECT FLASH OVERLAY
+═══════════════════════════════════════════ */
+.correct-flash {
+  position: fixed;
+  inset: 0;
+  background: rgba(52,211,153,0.15);
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.correct-flash.show { opacity: 1; }
+
+/* ═══════════════════════════════════════════
+   MOBILE POLISH
+═══════════════════════════════════════════ */
+@media (max-width: 400px) {
+  .home-title { font-size: 1.8rem; }
+  .btn { font-size: 0.88rem; padding: 13px 8px; }
+}
+
+/* safe area for notched phones */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .game-content { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+}
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+<div class="correct-flash" id="correctFlash"></div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 1: HOME
+══════════════════════════════════════ -->
+<div class="screen active" id="screen-home">
+  <div class="home-hero">
+    <span class="emoji-bounce">🎯</span>
+    <h1 class="home-title">My <span>Goals</span><br>Writing Game</h1>
+    <p class="home-sub">Read a story. Answer questions.<br>Type your answers to practice writing!</p>
+
+    <div class="levels">
+      <button class="level-card sky" onclick="startLevel(0)" tabindex="0">
+        <div class="level-icon">⭐</div>
+        <div class="level-info">
+          <div class="level-name">Level 1 — Quan's Goal</div>
+          <div class="level-desc">A second job · 5 questions</div>
+        </div>
+        <div class="level-stars" id="stars-0">☆☆☆</div>
+      </button>
+      <button class="level-card sun" onclick="startLevel(1)" tabindex="0">
+        <div class="level-icon">🌟</div>
+        <div class="level-info">
+          <div class="level-name">Level 2 — Angela's Goal</div>
+          <div class="level-desc">Children's homework · 5 questions</div>
+        </div>
+        <div class="level-stars" id="stars-1">☆☆☆</div>
+      </button>
+      <button class="level-card leaf" onclick="startLevel(2)" tabindex="0">
+        <div class="level-icon">🏆</div>
+        <div class="level-info">
+          <div class="level-name">Level 3 — Rachel's Goal</div>
+          <div class="level-desc">Help her children · 6 questions</div>
+        </div>
+        <div class="level-stars" id="stars-2">☆☆☆</div>
+      </button>
+    </div>
+
+    <div class="home-tip">💡 <strong>Tip:</strong> Read the story carefully, then type your answer in a full sentence!</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 2: GAME
+══════════════════════════════════════ -->
+<div class="screen" id="screen-game">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goHome()" aria-label="Back to home">←</button>
+    <div class="top-info">
+      <div class="top-level-name" id="topLevelName">Level 1</div>
+      <div class="top-progress-label" id="topProgressLabel">Question 1 of 5</div>
+    </div>
+    <div class="top-score" id="topScore">⭐ 0</div>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <div class="game-content">
+
+    <!-- Story -->
+    <div class="story-card" id="storyCard">
+      <div class="story-eyebrow">📖 Read the story</div>
+      <div class="story-title" id="storyTitle"></div>
+      <div class="story-text" id="storyText"></div>
+    </div>
+
+    <!-- Question -->
+    <div class="question-card">
+      <div class="question-num" id="questionNum">QUESTION 1 OF 5</div>
+      <div class="question-text" id="questionText"></div>
+    </div>
+
+    <!-- Word helpers -->
+    <div id="helperRow" class="helper-row">
+      <div class="helper-label">💬 Tap a word to add it</div>
+    </div>
+
+    <!-- Answer -->
+    <div class="answer-area">
+      <div class="answer-area-top">
+        <div class="answer-label">✏️ Type your answer</div>
+        <div class="char-count" id="charCount">0 letters</div>
+      </div>
+      <div class="answer-input-wrap">
+        <textarea
+          class="answer-input"
+          id="answerInput"
+          placeholder="Type your answer here…"
+          rows="2"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="sentences"
+          spellcheck="false"
+        ></textarea>
+      </div>
+      <div class="feedback-box" id="feedbackBox"></div>
+      <div class="action-row">
+        <button class="btn btn-hint" id="hintBtn" onclick="useHint()">💡</button>
+        <button class="btn btn-check" id="checkBtn" onclick="checkAnswer()">Check ✓</button>
+        <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()">Next →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN 3: LEVEL COMPLETE
+══════════════════════════════════════ -->
+<div class="screen" id="screen-complete">
+  <div class="complete-card">
+    <span class="trophy-big" id="trophyEmoji">🏆</span>
+    <div class="complete-title" id="completeTitle">Level Complete!</div>
+    <div class="complete-sub" id="completeSub">Great job! You finished the level.</div>
+
+    <div class="stars-row">
+      <span class="star-big" id="star1">⭐</span>
+      <span class="star-big" id="star2">⭐</span>
+      <span class="star-big" id="star3">⭐</span>
+    </div>
+
+    <div class="score-pill">
+      <span class="score-num" id="finalScore">0</span>
+      <span class="score-label">Total Points</span>
+    </div>
+
+    <div class="complete-stats">
+      <div class="stat-box">
+        <span class="stat-num green" id="statCorrect">0</span>
+        <span class="stat-label">✓ Correct</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num red" id="statWrong">0</span>
+        <span class="stat-label">✗ Missed</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num blue" id="statPct">0%</span>
+        <span class="stat-label">Score</span>
+      </div>
+    </div>
+
+    <div class="complete-btns">
+      <button class="btn-replay" onclick="replayLevel()">🔄 Play Again</button>
+      <button class="btn-home2" onclick="goHome()">← Choose Another Level</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  GAME DATA
+// ═══════════════════════════════════════
+const LEVELS = [
+  {
+    id: 0,
+    name: "Level 1 — Quan's Goal",
+    color: "sky",
+    story: {
+      title: "My Goal for Next Year",
+      text: `I have a new goal for next year. I want to get a <span class='hl'>second job</span> on the weekend. I need to make more money because we have a <span class='hl'>new baby</span>. I will take <span class='hl'>three steps</span> to reach my goal. <span class='hl'>First</span>, I need to talk to people about job possibilities. <span class='hl'>Second</span>, I need to look for jobs in the newspaper. <span class='hl'>Third</span>, I need to look for jobs online. I will probably reach my goal in <span class='hl'>two months</span>.`
+    },
+    questions: [
+      {
+        q: "What does Quan want to do?",
+        answer: "He wants to get a second job on the weekend.",
+        helpers: ["He", "wants", "to", "get", "a", "second", "job"],
+        hint: "Start with: He wants to…"
+      },
+      {
+        q: "Why does he need more money?",
+        answer: "He needs more money because they have a new baby.",
+        helpers: ["He", "needs", "more", "money", "because", "new", "baby"],
+        hint: "Start with: He needs more money because…"
+      },
+      {
+        q: "What does he need to do first?",
+        answer: "First, he needs to talk to people about job possibilities.",
+        helpers: ["First,", "he", "needs", "to", "talk", "to", "people"],
+        hint: "Start with: First, he needs to…"
+      },
+      {
+        q: "What does he need to do second?",
+        answer: "Second, he needs to look for jobs in the newspaper.",
+        helpers: ["Second,", "he", "needs", "to", "look", "for", "jobs"],
+        hint: "Start with: Second, he needs to…"
+      },
+      {
+        q: "When will he probably reach his goal?",
+        answer: "He will probably reach his goal in two months.",
+        helpers: ["He", "will", "probably", "reach", "his", "goal", "two", "months"],
+        hint: "Start with: He will probably reach his goal in…"
+      }
+    ]
+  },
+  {
+    id: 1,
+    name: "Level 2 — Angela's Goal",
+    color: "sun",
+    story: {
+      title: "My Goal for Next Year",
+      text: `I have a big goal. I want to <span class='hl'>help my children</span> with their homework. There are <span class='hl'>three steps</span> I need to take to reach my goal. <span class='hl'>First</span>, I need to learn to speak, read, and write English well. <span class='hl'>Second</span>, I need to volunteer in my children's school. <span class='hl'>Third</span>, I need to talk with their teachers and learn more about their homework. Maybe I'll be ready to help my children with their homework in <span class='hl'>a few months</span>.`
+    },
+    questions: [
+      {
+        q: "What does Angela want to do?",
+        answer: "She wants to help her children with their homework.",
+        helpers: ["She", "wants", "to", "help", "her", "children", "homework"],
+        hint: "Start with: She wants to help…"
+      },
+      {
+        q: "What does she need to do first?",
+        answer: "First, she needs to learn to speak, read, and write English well.",
+        helpers: ["First,", "she", "needs", "to", "learn", "speak", "English"],
+        hint: "Start with: First, she needs to learn…"
+      },
+      {
+        q: "What does she need to do second?",
+        answer: "Second, she needs to volunteer in her children's school.",
+        helpers: ["Second,", "she", "needs", "to", "volunteer", "children's", "school"],
+        hint: "Start with: Second, she needs to…"
+      },
+      {
+        q: "What does she need to do third?",
+        answer: "Third, she needs to talk with their teachers.",
+        helpers: ["Third,", "she", "needs", "to", "talk", "with", "teachers"],
+        hint: "Start with: Third, she needs to…"
+      },
+      {
+        q: "When will she probably reach her goal?",
+        answer: "She will probably reach her goal in a few months.",
+        helpers: ["She", "will", "probably", "reach", "her", "goal", "few", "months"],
+        hint: "Start with: She will probably reach her goal in…"
+      }
+    ]
+  },
+  {
+    id: 2,
+    name: "Level 3 — Rachel's Goal",
+    color: "leaf",
+    story: {
+      title: "Rachel's Goal",
+      text: `Rachel has a big goal. She wants to <span class='hl'>help her children</span> with their homework. <span class='hl'>First</span>, she needs to find an adult school. <span class='hl'>Second</span>, she needs to practice her English every day. <span class='hl'>Third</span>, she needs to volunteer with the <span class='hl'>Parent-Teacher Association (PTA)</span> at her children's school. She'll probably be ready to help her children <span class='hl'>next year</span>.`
+    },
+    questions: [
+      {
+        q: "What is Rachel's goal?",
+        answer: "She wants to help her children with their homework.",
+        helpers: ["She", "wants", "to", "help", "her", "children", "homework"],
+        hint: "Start with: She wants to help…"
+      },
+      {
+        q: "What does Rachel need to do first?",
+        answer: "First, she needs to find an adult school.",
+        helpers: ["First,", "she", "needs", "to", "find", "adult", "school"],
+        hint: "Start with: First, she needs to find…"
+      },
+      {
+        q: "What does Rachel need to do second?",
+        answer: "Second, she needs to practice her English every day.",
+        helpers: ["Second,", "she", "needs", "to", "practice", "English", "every", "day"],
+        hint: "Start with: Second, she needs to…"
+      },
+      {
+        q: "What does Rachel need to do third?",
+        answer: "Third, she needs to volunteer with the PTA.",
+        helpers: ["Third,", "she", "needs", "to", "volunteer", "with", "PTA"],
+        hint: "Start with: Third, she needs to volunteer…"
+      },
+      {
+        q: "Where does Rachel need to volunteer?",
+        answer: "She needs to volunteer at her children's school.",
+        helpers: ["She", "needs", "to", "volunteer", "at", "children's", "school"],
+        hint: "Start with: She needs to volunteer at…"
+      },
+      {
+        q: "When will Rachel be ready to help her children?",
+        answer: "She will probably be ready to help her children next year.",
+        helpers: ["She", "will", "probably", "be", "ready", "help", "next", "year"],
+        hint: "Start with: She will probably be ready…"
+      }
+    ]
+  }
+];
+
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+let currentLevel  = 0;
+let currentQ      = 0;
+let score         = 0;
+let correctCount  = 0;
+let wrongCount    = 0;
+let hintUsed      = false;
+let answered      = false;
+let usedHelpers   = new Set();
+let savedStars    = [0, 0, 0];
+
+// ═══════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  showScreen('screen-home');
+  updateHomeStars();
+}
+
+function startLevel(idx) {
+  currentLevel = idx;
+  currentQ     = 0;
+  score        = 0;
+  correctCount = 0;
+  wrongCount   = 0;
+  loadQuestion();
+  showScreen('screen-game');
+}
+
+function replayLevel() {
+  startLevel(currentLevel);
+  showScreen('screen-game');
+}
+
+// ═══════════════════════════════════════
+//  LOAD QUESTION
+// ═══════════════════════════════════════
+function loadQuestion() {
+  const level = LEVELS[currentLevel];
+  const q     = level.questions[currentQ];
+  const total = level.questions.length;
+
+  // top bar
+  document.getElementById('topLevelName').textContent  = level.name;
+  document.getElementById('topProgressLabel').textContent = `Question ${currentQ + 1} of ${total}`;
+  document.getElementById('topScore').textContent = `⭐ ${score}`;
+
+  // progress bar
+  document.getElementById('progressFill').style.width = ((currentQ / total) * 100) + '%';
+
+  // story
+  document.getElementById('storyTitle').textContent = level.story.title;
+  document.getElementById('storyText').innerHTML    = level.story.text;
+
+  // question
+  document.getElementById('questionNum').textContent  = `QUESTION ${currentQ + 1} OF ${total}`;
+  document.getElementById('questionText').textContent = q.q;
+
+  // helpers
+  buildHelpers(q.helpers);
+
+  // answer area
+  const input = document.getElementById('answerInput');
+  input.value = '';
+  input.className = 'answer-input';
+  input.disabled = false;
+  input.focus();
+
+  // reset UI
+  document.getElementById('charCount').textContent = '0 letters';
+  document.getElementById('charCount').classList.remove('active');
+  hideFeedback();
+  document.getElementById('checkBtn').style.display = '';
+  document.getElementById('nextBtn').classList.remove('show');
+  document.getElementById('hintBtn').classList.remove('used');
+
+  hintUsed  = false;
+  answered  = false;
+  usedHelpers.clear();
+}
+
+// ═══════════════════════════════════════
+//  HELPER CHIPS
+// ═══════════════════════════════════════
+function buildHelpers(words) {
+  const row = document.getElementById('helperRow');
+  row.innerHTML = '<div class="helper-label">💬 Tap a word to add it</div>';
+  words.forEach(word => {
+    const chip = document.createElement('button');
+    chip.className = 'helper-chip';
+    chip.textContent = word;
+    chip.addEventListener('click', () => insertHelper(word, chip));
+    row.appendChild(chip);
+  });
+}
+
+function insertHelper(word, chip) {
+  if (answered) return;
+  const input = document.getElementById('answerInput');
+  const val   = input.value;
+  const needsSpace = val.length > 0 && !val.endsWith(' ');
+  input.value = val + (needsSpace ? ' ' : '') + word + ' ';
+  input.focus();
+  chip.classList.add('used');
+  updateCharCount();
+  playTick();
+}
+
+// ═══════════════════════════════════════
+//  CHAR COUNT
+// ═══════════════════════════════════════
+document.getElementById('answerInput').addEventListener('input', updateCharCount);
+function updateCharCount() {
+  const len = document.getElementById('answerInput').value.trim().length;
+  const el  = document.getElementById('charCount');
+  el.textContent = len + (len === 1 ? ' letter' : ' letters');
+  el.classList.toggle('active', len > 0);
+}
+
+// ═══════════════════════════════════════
+//  CHECK ANSWER
+// ═══════════════════════════════════════
+function normalize(s) {
+  return s.toLowerCase()
+    .replace(/[.,!?''""-]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function checkAnswer() {
+  if (answered) return;
+
+  const input  = document.getElementById('answerInput');
+  const typed  = input.value.trim();
+  const q      = LEVELS[currentLevel].questions[currentQ];
+  const correct = normalize(q.answer);
+  const given   = normalize(typed);
+
+  if (!typed) {
+    showFeedback('Please type your answer first! 😊', 'hint');
+    return;
+  }
+
+  // Flexible matching: check if key words are present
+  const keyMatched = flexibleMatch(given, correct);
+
+  if (keyMatched) {
+    // CORRECT
+    answered = true;
+    const pts = hintUsed ? 5 : 10;
+    score += pts;
+    correctCount++;
+
+    input.className = 'answer-input correct';
+    input.disabled  = true;
+
+    showFeedback(
+      `✅ Correct! +${pts} points${hintUsed ? ' (hint used)' : ''}\n\nModel answer: "${q.answer}"`,
+      'correct',
+      q.answer
+    );
+
+    document.getElementById('topScore').textContent = `⭐ ${score}`;
+    document.getElementById('checkBtn').style.display = 'none';
+    document.getElementById('nextBtn').classList.add('show');
+
+    flashCorrect();
+    playSuccess();
+    if (correctCount === LEVELS[currentLevel].questions.length) {
+      setTimeout(showComplete, 400);
+    }
+
+  } else {
+    // WRONG
+    wrongCount++;
+    input.className = 'answer-input wrong';
+    setTimeout(() => {
+      input.className = 'answer-input';
+    }, 400);
+
+    const missingWords = getMissingWords(given, correct);
+    showFeedback(
+      `Not quite. Try again! ${missingWords ? `Look for: ${missingWords}` : ''}`,
+      'wrong'
+    );
+    playError();
+  }
+}
+
+function flexibleMatch(given, correct) {
+  // exact match
+  if (given === correct) return true;
+  // Extract key content words from the correct answer
+  const stopWords = new Set(['a','an','the','to','of','in','at','on','for','and','or','with','his','her','their','my','our']);
+  const keyWords  = correct.split(' ').filter(w => w.length > 2 && !stopWords.has(w));
+  const matched   = keyWords.filter(w => given.includes(w));
+  return matched.length >= Math.ceil(keyWords.length * 0.7);
+}
+
+function getMissingWords(given, correct) {
+  const correctWords = correct.split(' ').filter(w => w.length > 3);
+  const missing      = correctWords.filter(w => !given.includes(w));
+  if (missing.length === 0) return null;
+  return missing.slice(0,3).join(', ');
+}
+
+// ═══════════════════════════════════════
+//  HINT
+// ═══════════════════════════════════════
+function useHint() {
+  if (hintUsed || answered) return;
+  hintUsed = true;
+  const q  = LEVELS[currentLevel].questions[currentQ];
+  showFeedback('💡 ' + q.hint, 'hint');
+  document.getElementById('hintBtn').classList.add('used');
+}
+
+// ═══════════════════════════════════════
+//  NEXT QUESTION
+// ═══════════════════════════════════════
+function nextQuestion() {
+  const total = LEVELS[currentLevel].questions.length;
+  if (currentQ < total - 1) {
+    currentQ++;
+    loadQuestion();
+  } else {
+    showComplete();
+  }
+}
+
+// Enter key = check when input focused
+document.getElementById('answerInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    if (answered) nextQuestion();
+    else checkAnswer();
+  }
+});
+
+// ═══════════════════════════════════════
+//  FEEDBACK
+// ═══════════════════════════════════════
+function showFeedback(msg, type, modelAnswer) {
+  const box  = document.getElementById('feedbackBox');
+  // split on \n for model answer
+  const parts = msg.split('\n\n');
+  box.innerHTML = '';
+  parts.forEach((p, i) => {
+    if (i === 0) {
+      const t = document.createElement('div');
+      t.textContent = p;
+      box.appendChild(t);
+    } else if (modelAnswer) {
+      const reveal = document.createElement('div');
+      reveal.className = 'correct-answer-reveal';
+      reveal.textContent = '📝 ' + p;
+      box.appendChild(reveal);
+    }
+  });
+  box.className = 'feedback-box show ' + type;
+}
+
+function hideFeedback() {
+  const box = document.getElementById('feedbackBox');
+  box.className = 'feedback-box';
+  box.textContent = '';
+}
+
+// ═══════════════════════════════════════
+//  COMPLETE SCREEN
+// ═══════════════════════════════════════
+function showComplete() {
+  const total   = LEVELS[currentLevel].questions.length;
+  const pct     = Math.round((correctCount / total) * 100);
+  const stars   = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;
+
+  // save stars
+  savedStars[currentLevel] = Math.max(savedStars[currentLevel], stars);
+
+  const messages = [
+    ["Keep practicing! 💪", "You can do it — try again!"],
+    ["Good try! 👍", "Practice more and you'll get there!"],
+    ["Well done! 🎉", "Good job! Keep going!"],
+    ["Excellent! 🌟", "Amazing work! You're a star!"]
+  ];
+  const [emoji, sub] = [
+    ["😊","Keep practicing!"],
+    ["👍","Good effort! Try again."],
+    ["🎉","Well done! Great job!"],
+    ["🏆","Excellent! You're a star!"]
+  ][stars];
+
+  document.getElementById('trophyEmoji').textContent   = emoji;
+  document.getElementById('completeTitle').textContent = stars >= 2 ? 'Level Complete! 🎊' : 'Level Finished!';
+  document.getElementById('completeSub').textContent   = sub;
+  document.getElementById('finalScore').textContent    = score;
+  document.getElementById('statCorrect').textContent   = correctCount;
+  document.getElementById('statWrong').textContent     = total - correctCount;
+  document.getElementById('statPct').textContent       = pct + '%';
+
+  // animate stars
+  ['star1','star2','star3'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.classList.remove('earned');
+    el.textContent = '⭐';
+    if (i < stars) {
+      setTimeout(() => el.classList.add('earned'), 300 + i * 200);
+    } else {
+      el.style.filter = 'grayscale(1) opacity(0.3)';
+    }
+  });
+
+  // progress bar to 100%
+  document.getElementById('progressFill').style.width = '100%';
+
+  showScreen('screen-complete');
+  if (stars >= 2) launchConfetti();
+}
+
+function updateHomeStars() {
+  LEVELS.forEach((_, i) => {
+    const el    = document.getElementById('stars-' + i);
+    const s     = savedStars[i];
+    const filled = '⭐'.repeat(s);
+    const empty  = '☆'.repeat(3 - s);
+    el.textContent = filled + empty;
+  });
+}
+
+// ═══════════════════════════════════════
+//  AUDIO (Web Audio API)
+// ═══════════════════════════════════════
+function tone(freq, dur, type='sine', vol=0.15) {
+  try {
+    const ctx  = new (window.AudioContext || window.webkitAudioContext)();
+    const osc  = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = freq;
+    osc.type = type;
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.start();
+    osc.stop(ctx.currentTime + dur + 0.01);
+  } catch(e) {}
+}
+
+function playSuccess() {
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.18, 'sine', 0.18), i * 80));
+}
+function playError() {
+  tone(220, 0.15, 'sawtooth', 0.1);
+}
+function playTick() {
+  tone(880, 0.06, 'sine', 0.08);
+}
+
+// ═══════════════════════════════════════
+//  CORRECT FLASH
+// ═══════════════════════════════════════
+function flashCorrect() {
+  const el = document.getElementById('correctFlash');
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 250);
+}
+
+// ═══════════════════════════════════════
+//  CONFETTI
+// ═══════════════════════════════════════
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx    = canvas.getContext('2d');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors  = ['#4f9cf9','#ffb830','#34d399','#f87171','#a78bfa','#fb923c'];
+  const pieces  = Array.from({length: 90}, () => ({
+    x:   Math.random() * canvas.width,
+    y:  -20 - Math.random() * 80,
+    w:   6 + Math.random() * 8,
+    h:   10 + Math.random() * 8,
+    r:   Math.random() * Math.PI * 2,
+    dr:  (Math.random() - 0.5) * 0.2,
+    vx:  (Math.random() - 0.5) * 3,
+    vy:  3 + Math.random() * 4,
+    color: colors[Math.floor(Math.random() * colors.length)]
+  }));
+
+  let frame;
+  let elapsed = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.x  += p.vx;
+      p.y  += p.vy;
+      p.r  += p.dr;
+      p.vy += 0.12;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.r);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    });
+    elapsed++;
+    if (elapsed < 160) frame = requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  draw();
+}
+</script>
+</body>
+</html>
